@@ -5,7 +5,15 @@
 // Contributor: Janus Tida
 //////////////////////////////////////////////
 
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
+using ReactiveUI;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -19,6 +27,17 @@ using System.Windows.Input;
 // using System.Windows.Media;
 // using System.Windows.Shapes;
 using System.Xml.Linq;
+using WPFHexEditorControl.Avalonia.Core;
+using WPFHexEditorControl.Avalonia.Core.Bytes;
+using WPFHexEditorControl.Avalonia.Core.CharacterTable;
+using WPFHexEditorControl.Avalonia.Core.EventArguments;
+using WPFHexEditorControl.Avalonia.Core.Interfaces;
+using WPFHexEditorControl.Avalonia.Core.MethodExtention;
+
+
+
+
+
 // using WpfHexaEditor.Core;
 // using WpfHexaEditor.Core.Bytes;
 // using WpfHexaEditor.Core.CharacterTable;
@@ -40,7 +59,7 @@ namespace WpfHexaEditor.Avalonia
     /// Wpf Hexeditor is a fast and fully customisable user control for editing file or stream as hexadecimal. 
     /// Can be used in Wpf or WinForm application
     /// </remarks>
-    public partial class HexEditor : IDisposable
+    public partial class HexEditor : UserControl, IDisposable
     {
         #region Global class variables
 
@@ -253,6 +272,9 @@ namespace WpfHexaEditor.Avalonia
             UpdateScrollBar();
             InitializeCaret();
             RefreshView(true);
+
+            // Subscribe to change events.
+            
         }
         #endregion Contructor
 
@@ -267,8 +289,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowBuildinCtrlcProperty, value);
         }
 
-        public static readonly DependencyProperty AllowBuildinCtrlcProperty =
-            DependencyProperty.Register(nameof(AllowBuildinCtrlc), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowBuildinCtrlcProperty =
+            AvaloniaProperty.Register(nameof(AllowBuildinCtrlc), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(true, Control_AllowBuildinCTRLPropertyChanged));
 
         /// <summary>
@@ -280,8 +302,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowBuildinCtrlvProperty, value);
         }
 
-        public static readonly DependencyProperty AllowBuildinCtrlvProperty =
-            DependencyProperty.Register(nameof(AllowBuildinCtrlv), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowBuildinCtrlvProperty =
+            AvaloniaProperty.Register(nameof(AllowBuildinCtrlv), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(true, Control_AllowBuildinCTRLPropertyChanged));
 
         /// <summary>
@@ -293,8 +315,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowBuildinCtrlaProperty, value);
         }
 
-        public static readonly DependencyProperty AllowBuildinCtrlaProperty =
-            DependencyProperty.Register(nameof(AllowBuildinCtrla), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowBuildinCtrlaProperty =
+            AvaloniaProperty.Register(nameof(AllowBuildinCtrla), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(true, Control_AllowBuildinCTRLPropertyChanged));
 
         /// <summary>
@@ -306,8 +328,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowBuildinCtrlzProperty, value);
         }
 
-        public static readonly DependencyProperty AllowBuildinCtrlzProperty =
-            DependencyProperty.Register(nameof(AllowBuildinCtrlz), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowBuildinCtrlzProperty =
+            AvaloniaProperty.Register(nameof(AllowBuildinCtrlz), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(true, Control_AllowBuildinCTRLPropertyChanged));
 
         /// <summary>
@@ -319,11 +341,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowBuildinCtrlyProperty, value);
         }
 
-        public static readonly DependencyProperty AllowBuildinCtrlyProperty =
-            DependencyProperty.Register(nameof(AllowBuildinCtrly), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowBuildinCtrlyProperty =
+            AvaloniaProperty.Register(nameof(AllowBuildinCtrly), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(true, Control_AllowBuildinCTRLPropertyChanged));
 
-        private static void Control_AllowBuildinCTRLPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void Control_AllowBuildinCTRLPropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is HexEditor ctrl && e.NewValue != e.OldValue) ctrl.RefreshView();
         }
@@ -366,8 +388,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(SelectionFirstColorProperty, value);
         }
 
-        public static readonly DependencyProperty SelectionFirstColorProperty =
-            DependencyProperty.Register(nameof(SelectionFirstColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> SelectionFirstColorProperty =
+            AvaloniaProperty.Register(nameof(SelectionFirstColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.CornflowerBlue, Control_ColorPropertyChanged));
 
         /// <summary>
@@ -379,8 +401,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(SelectionSecondColorProperty, value);
         }
 
-        public static readonly DependencyProperty SelectionSecondColorProperty =
-            DependencyProperty.Register(nameof(SelectionSecondColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> SelectionSecondColorProperty =
+            AvaloniaProperty.Register(nameof(SelectionSecondColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.LightSteelBlue, Control_ColorPropertyChanged));
 
         /// <summary>
@@ -392,8 +414,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ByteModifiedColorProperty, value);
         }
 
-        public static readonly DependencyProperty ByteModifiedColorProperty =
-            DependencyProperty.Register(nameof(ByteModifiedColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> ByteModifiedColorProperty =
+            AvaloniaProperty.Register(nameof(ByteModifiedColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.DarkGray, Control_ColorPropertyChanged));
 
         /// <summary>
@@ -405,8 +427,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(MouseOverColorProperty, value);
         }
 
-        public static readonly DependencyProperty MouseOverColorProperty =
-            DependencyProperty.Register(nameof(MouseOverColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> MouseOverColorProperty =
+            AvaloniaProperty.Register(nameof(MouseOverColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.LightSkyBlue, Control_ColorPropertyChanged));
 
         /// <summary>
@@ -421,8 +443,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ByteDeletedColorProperty, value);
         }
 
-        public static readonly DependencyProperty ByteDeletedColorProperty =
-            DependencyProperty.Register(nameof(ByteDeletedColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> ByteDeletedColorProperty =
+            AvaloniaProperty.Register(nameof(ByteDeletedColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Red, Control_ColorPropertyChanged));
 
         /// <summary>
@@ -434,8 +456,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ByteAddedColorProperty, value);
         }
 
-        public static readonly DependencyProperty ByteAddedColorProperty =
-            DependencyProperty.Register(nameof(ByteAddedColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> ByteAddedColorProperty =
+            AvaloniaProperty.Register(nameof(ByteAddedColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Transparent, Control_ColorPropertyChanged));
 
 
@@ -448,8 +470,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(HighLightColorProperty, value);
         }
 
-        public static readonly DependencyProperty HighLightColorProperty =
-            DependencyProperty.Register(nameof(HighLightColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> HighLightColorProperty =
+            AvaloniaProperty.Register(nameof(HighLightColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Gold, Control_ColorPropertyChanged));
 
         /// <summary>
@@ -461,8 +483,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ForegroundHighLightOffSetHeaderColorProperty, value);
         }
 
-        public static readonly DependencyProperty ForegroundHighLightOffSetHeaderColorProperty =
-            DependencyProperty.Register(nameof(ForegroundHighLightOffSetHeaderColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> ForegroundHighLightOffSetHeaderColorProperty =
+            AvaloniaProperty.Register(nameof(ForegroundHighLightOffSetHeaderColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Black, Control_ForegroundOffSetHeaderColorPropertyChanged));
 
         /// <summary>
@@ -474,12 +496,12 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ForegroundOffSetHeaderColorProperty, value);
         }
 
-        public static readonly DependencyProperty ForegroundOffSetHeaderColorProperty =
-            DependencyProperty.Register(nameof(ForegroundOffSetHeaderColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> ForegroundOffSetHeaderColorProperty =
+            AvaloniaProperty.Register(nameof(ForegroundOffSetHeaderColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Gray, Control_ForegroundOffSetHeaderColorPropertyChanged));
 
-        private static void Control_ForegroundOffSetHeaderColorPropertyChanged(DependencyObject d,
-            DependencyPropertyChangedEventArgs e)
+        private static void Control_ForegroundOffSetHeaderColorPropertyChanged(AvaloniaObject d,
+            AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -505,8 +527,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ForegroundProperty, value);
         }
 
-        public new static readonly DependencyProperty ForegroundProperty =
-            DependencyProperty.Register(nameof(Foreground), typeof(Brush), typeof(HexEditor),
+        public new static readonly StyledProperty<Brush> ForegroundProperty =
+            AvaloniaProperty.Register(nameof(Foreground), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Black, Control_ColorPropertyChanged));
 
         /// <summary>
@@ -518,8 +540,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ForegroundSecondColorProperty, value);
         }
 
-        public static readonly DependencyProperty ForegroundSecondColorProperty =
-            DependencyProperty.Register(nameof(ForegroundSecondColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> ForegroundSecondColorProperty =
+            AvaloniaProperty.Register(nameof(ForegroundSecondColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Blue, Control_ColorPropertyChanged));
 
         /// <summary>
@@ -531,12 +553,12 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ForegroundContrastProperty, value);
         }
 
-        public static readonly DependencyProperty ForegroundContrastProperty =
-            DependencyProperty.Register(nameof(ForegroundContrast), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> ForegroundContrastProperty =
+            AvaloniaProperty.Register(nameof(ForegroundContrast), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.White, Control_ColorPropertyChanged));
 
-        public new static readonly DependencyProperty BackgroundProperty =
-            DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(HexEditor),
+        public new static readonly StyledProperty<Brush> BackgroundProperty =
+            AvaloniaProperty.Register(nameof(Background), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.White, Control_BackgroundColorPropertyChanged));
 
 
@@ -548,18 +570,18 @@ namespace WpfHexaEditor.Avalonia
         }
 
         // Using a DependencyProperty as the backing store for BarChartColor.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty BarChartColorProperty =
-            DependencyProperty.Register(nameof(BarChartColor), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> BarChartColorProperty =
+            AvaloniaProperty.Register(nameof(BarChartColor), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.DarkGray, Control_ColorPropertyChanged));
 
-        private static void Control_BackgroundColorPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void Control_BackgroundColorPropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
             ctrl.BaseGrid.Background = (Brush)e.NewValue;
         }
 
-        private static void Control_ColorPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void Control_ColorPropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -572,11 +594,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(FontFamilyProperty, value);
         }
 
-        public new static readonly DependencyProperty FontFamilyProperty =
-            DependencyProperty.Register(nameof(FontFamily), typeof(FontFamily), typeof(HexEditor),
+        public new static readonly StyledProperty<FontFamily> FontFamilyProperty =
+            AvaloniaProperty.Register(nameof(FontFamily), typeof(FontFamily), typeof(HexEditor),
                 new FrameworkPropertyMetadata(new FontFamily("Courier New"), FontFamily_Changed));
 
-        private static void FontFamily_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void FontFamily_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -601,8 +623,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ApplicationNameProperty, value);
         }
 
-        public static readonly DependencyProperty ApplicationNameProperty =
-            DependencyProperty.Register(nameof(ApplicationName), typeof(string), typeof(HexEditor),
+        public static readonly StyledProperty<string> ApplicationNameProperty =
+            AvaloniaProperty.Register(nameof(ApplicationName), typeof(string), typeof(HexEditor),
                 new PropertyMetadata("Wpf HexEditor"));
 
         /// <summary>
@@ -614,8 +636,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(LineHeightProperty, value);
         }
 
-        public static readonly DependencyProperty LineHeightProperty =
-            DependencyProperty.Register(nameof(LineHeight), typeof(double), typeof(HexEditor),
+        public static readonly StyledProperty<double> LineHeightProperty =
+            AvaloniaProperty.Register(nameof(LineHeight), typeof(double), typeof(HexEditor),
                 new FrameworkPropertyMetadata(18D, (DependencyObject d, DependencyPropertyChangedEventArgs e) => 
                 {
                     if (d is HexEditor ctrl)
@@ -631,11 +653,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(OffSetPanelVisualProperty, value);
         }
 
-        public static readonly DependencyProperty OffSetPanelVisualProperty =
-            DependencyProperty.Register(nameof(OffSetPanelVisual), typeof(OffSetPanelType), typeof(HexEditor),
+        public static readonly StyledProperty<OffSetPanelType> OffSetPanelVisualProperty =
+            AvaloniaProperty.Register(nameof(OffSetPanelVisual), typeof(OffSetPanelType), typeof(HexEditor),
                 new FrameworkPropertyMetadata(OffSetPanelType.OffsetOnly, OffSetPanelVisual_PropertyChanged));
 
-        private static void OffSetPanelVisual_PropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OffSetPanelVisual_PropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is HexEditor ctrl)
                 ctrl.UpdateLinesInfo();
@@ -650,8 +672,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(OffSetPanelFixedWidthVisualProperty, value);
         }
 
-        public static readonly DependencyProperty OffSetPanelFixedWidthVisualProperty =
-            DependencyProperty.Register(nameof(OffSetPanelFixedWidthVisual), typeof(OffSetPanelFixedWidth), typeof(HexEditor),
+        public static readonly StyledProperty<OffSetPanelFixedWidth> OffSetPanelFixedWidthVisualProperty =
+            AvaloniaProperty.Register(nameof(OffSetPanelFixedWidthVisual), typeof(OffSetPanelFixedWidth), typeof(HexEditor),
                 new FrameworkPropertyMetadata(OffSetPanelFixedWidth.Dynamic, OffSetPanelVisual_PropertyChanged));
 
         /// <summary>
@@ -663,8 +685,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ShowByteToolTipProperty, value);
         }
 
-        public static readonly DependencyProperty ShowByteToolTipProperty =
-            DependencyProperty.Register(nameof(ShowByteToolTip), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> ShowByteToolTipProperty =
+            AvaloniaProperty.Register(nameof(ShowByteToolTip), typeof(bool), typeof(HexEditor),
                 new PropertyMetadata(false));
 
 
@@ -698,8 +720,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(OffSetStringVisualProperty, value);
         }
 
-        public static readonly DependencyProperty OffSetStringVisualProperty =
-            DependencyProperty.Register(nameof(OffSetStringVisual), typeof(DataVisualType), typeof(HexEditor),
+        public static readonly StyledProperty<DataVisualType> OffSetStringVisualProperty =
+            AvaloniaProperty.Register(nameof(OffSetStringVisual), typeof(DataVisualType), typeof(HexEditor),
                 new FrameworkPropertyMetadata(DataVisualType.Hexadecimal, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
                 {
                     if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
@@ -716,9 +738,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(OffSetDataStringStateProperty, value);
         }
 
-        public static readonly DependencyProperty OffSetDataStringStateProperty =
-           DependencyProperty.Register(nameof(DataStringState), typeof(DataVisualState), typeof(HexEditor),
-               new FrameworkPropertyMetadata(DataVisualState.Default, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly StyledProperty<DataVisualState> OffSetDataStringStateProperty =
+           AvaloniaProperty.Register(nameof(DataStringState), typeof(DataVisualState), typeof(HexEditor),
+               new FrameworkPropertyMetadata(DataVisualState.Default, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                {
                    if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -737,9 +759,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(OffSetByteOrderProperty, value);
         }
 
-        public static readonly DependencyProperty OffSetByteOrderProperty =
-           DependencyProperty.Register(nameof(ByteOrder), typeof(ByteOrderType), typeof(HexEditor),
-               new FrameworkPropertyMetadata(ByteOrderType.LoHi, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly StyledProperty<ByteOrderType> OffSetByteOrderProperty =
+           AvaloniaProperty.Register(nameof(ByteOrder), typeof(ByteOrderType), typeof(HexEditor),
+               new FrameworkPropertyMetadata(ByteOrderType.LoHi, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                {
                    if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -773,9 +795,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(OffSetByteSizeProperty, value);
         }
 
-        public static readonly DependencyProperty OffSetByteSizeProperty =
-           DependencyProperty.Register(nameof(ByteSize), typeof(ByteSizeType), typeof(HexEditor),
-               new FrameworkPropertyMetadata(ByteSizeType.Bit8, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly StyledProperty<ByteSizeType> OffSetByteSizeProperty =
+           AvaloniaProperty.Register(nameof(ByteSize), typeof(ByteSizeType), typeof(HexEditor),
+               new FrameworkPropertyMetadata(ByteSizeType.Bit8, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                {
                    if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -801,9 +823,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(DataStringVisualProperty, value);
         }
 
-        public static readonly DependencyProperty DataStringVisualProperty =
-            DependencyProperty.Register(nameof(DataStringVisual), typeof(DataVisualType), typeof(HexEditor),
-                new FrameworkPropertyMetadata(DataVisualType.Hexadecimal, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly StyledProperty<DataVisualType> DataStringVisualProperty =
+            AvaloniaProperty.Register(nameof(DataStringVisual), typeof(DataVisualType), typeof(HexEditor),
+                new FrameworkPropertyMetadata(DataVisualType.Hexadecimal, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                 {
                     if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -830,9 +852,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(TypeOfCharacterTableProperty, value);
         }
 
-        public static readonly DependencyProperty TypeOfCharacterTableProperty =
-            DependencyProperty.Register(nameof(TypeOfCharacterTable), typeof(CharacterTableType), typeof(HexEditor),
-                new FrameworkPropertyMetadata(CharacterTableType.Ascii, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly AvaloniaProperty TypeOfCharacterTableProperty =
+            AvaloniaProperty.Register(nameof(TypeOfCharacterTable), typeof(CharacterTableType), typeof(HexEditor),
+                new FrameworkPropertyMetadata(CharacterTableType.Ascii, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                 {
                     if (d is not HexEditor ctrl) return;
 
@@ -849,9 +871,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(TblShowMteProperty, value);
         }
 
-        public static readonly DependencyProperty TblShowMteProperty =
-            DependencyProperty.Register(nameof(TblShowMte), typeof(bool), typeof(HexEditor),
-                new FrameworkPropertyMetadata(true, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly AvaloniaProperty TblShowMteProperty =
+            AvaloniaProperty.Register(nameof(TblShowMte), typeof(bool), typeof(HexEditor),
+                new FrameworkPropertyMetadata(true, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                 {
                     if (d is HexEditor ctrl)
                         ctrl.RefreshView();
@@ -914,11 +936,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(TbldteColorProperty, value);
         }
 
-        public static readonly DependencyProperty TbldteColorProperty =
-            DependencyProperty.Register(nameof(TbldteColor), typeof(SolidColorBrush), typeof(HexEditor),
+        public static readonly StyledProperty<SolidColorBrush> TbldteColorProperty =
+            AvaloniaProperty.Register(nameof(TbldteColor), typeof(SolidColorBrush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Red, TBLColor_Changed));
 
-        private static void TBLColor_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void TBLColor_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is HexEditor ctrl)
                 ctrl.RefreshView();
@@ -933,8 +955,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(TblmteColorProperty, value);
         }
 
-        public static readonly DependencyProperty TblmteColorProperty =
-            DependencyProperty.Register(nameof(TblmteColor), typeof(SolidColorBrush), typeof(HexEditor),
+        public static readonly StyledProperty<SolidColorBrush> TblmteColorProperty =
+            AvaloniaProperty.Register(nameof(TblmteColor), typeof(SolidColorBrush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.DarkSlateGray, TBLColor_Changed));
 
         /// <summary>
@@ -946,8 +968,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(TblEndBlockColorProperty, value);
         }
 
-        public static readonly DependencyProperty TblEndBlockColorProperty =
-            DependencyProperty.Register(nameof(TblEndBlockColor), typeof(SolidColorBrush), typeof(HexEditor),
+        public static readonly StyledProperty<SolidColorBrush> TblEndBlockColorProperty =
+            AvaloniaProperty.Register(nameof(TblEndBlockColor), typeof(SolidColorBrush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Blue, TBLColor_Changed));
 
         /// <summary>
@@ -959,8 +981,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(TblEndLineColorProperty, value);
         }
 
-        public static readonly DependencyProperty TblEndLineColorProperty =
-            DependencyProperty.Register(nameof(TblEndLineColor), typeof(SolidColorBrush), typeof(HexEditor),
+        public static readonly StyledProperty<SolidColorBrush> TblEndLineColorProperty =
+            AvaloniaProperty.Register(nameof(TblEndLineColor), typeof(SolidColorBrush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Blue, TBLColor_Changed));
 
         /// <summary>
@@ -972,8 +994,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(TblDefaultColorProperty, value);
         }
 
-        public static readonly DependencyProperty TblDefaultColorProperty =
-            DependencyProperty.Register(nameof(TblDefaultColor), typeof(SolidColorBrush), typeof(HexEditor),
+        public static readonly StyledProperty<SolidColorBrush> TblDefaultColorProperty =
+            AvaloniaProperty.Register(nameof(TblDefaultColor), typeof(SolidColorBrush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.Black, TBLColor_Changed));
 
         #endregion Characters tables property/methods
@@ -990,9 +1012,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ReadOnlyModeProperty, value);
         }
 
-        public static readonly DependencyProperty ReadOnlyModeProperty =
-            DependencyProperty.Register(nameof(ReadOnlyMode), typeof(bool), typeof(HexEditor),
-                new FrameworkPropertyMetadata(false, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly StyledProperty<bool> ReadOnlyModeProperty =
+            AvaloniaProperty.Register(nameof(ReadOnlyMode), typeof(bool), typeof(HexEditor),
+                new FrameworkPropertyMetadata(false, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                 {
                     if (d is not HexEditor ctrl) return;
                     if (!CheckIsOpen(ctrl._provider)) return;
@@ -1116,8 +1138,8 @@ namespace WpfHexaEditor.Avalonia
             internal set => SetValue(SelectionLineProperty, value);
         }
 
-        public static readonly DependencyProperty SelectionLineProperty =
-            DependencyProperty.Register(nameof(SelectionLine), typeof(long), typeof(HexEditor), new FrameworkPropertyMetadata(0L));
+        public static readonly StyledProperty<long> SelectionLineProperty =
+            AvaloniaProperty.Register(nameof(SelectionLine), typeof(long), typeof(HexEditor), new FrameworkPropertyMetadata(0L));
 
         private void LinesInfoLabel_MouseMove(object sender, MouseEventArgs e)
         {
@@ -1310,10 +1332,10 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(SelectionStartProperty, value);
         }
 
-        public static readonly DependencyProperty SelectionStartProperty =
-            DependencyProperty.Register(nameof(SelectionStart), typeof(long), typeof(HexEditor),
+        public static readonly StyledProperty<long> SelectionStartProperty =
+            AvaloniaProperty.Register(nameof(SelectionStart), typeof(long), typeof(HexEditor),
                 new FrameworkPropertyMetadata(-1L, 
-                    (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+                    (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                     {
                         if (d is not HexEditor ctrl) return;
                         if (e.NewValue == e.OldValue) return;
@@ -1331,7 +1353,7 @@ namespace WpfHexaEditor.Avalonia
 
                         ctrl.SelectionStartChanged?.Invoke(ctrl, new EventArgs());
                         ctrl.SelectionLengthChanged?.Invoke(ctrl, new EventArgs());
-                    }, (DependencyObject d, object baseValue) =>
+                    }, (AvaloniaObject d, object baseValue) =>
                     {
                         if (d is not HexEditor ctrl) return -1L;
                         if (!CheckIsOpen(ctrl._provider)) return -1L;
@@ -1350,10 +1372,10 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(SelectionStopProperty, value);
         }
 
-        public static readonly DependencyProperty SelectionStopProperty =
-            DependencyProperty.Register(nameof(SelectionStop), typeof(long), typeof(HexEditor),
+        public static readonly StyledProperty<long> SelectionStopProperty =
+            AvaloniaProperty.Register(nameof(SelectionStop), typeof(long), typeof(HexEditor),
                 new FrameworkPropertyMetadata(-1L, 
-                    (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+                    (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                     {
                         if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -1362,7 +1384,7 @@ namespace WpfHexaEditor.Avalonia
 
                         ctrl.SelectionStopChanged?.Invoke(ctrl, new EventArgs());
                         ctrl.SelectionLengthChanged?.Invoke(ctrl, new EventArgs());
-                    }, (DependencyObject d, object baseValue) =>
+                    }, (AvaloniaObject d, object baseValue) =>
                     {
                         if (d is not HexEditor ctrl) return baseValue;
 
@@ -1778,38 +1800,40 @@ namespace WpfHexaEditor.Avalonia
         #endregion position methods
 
         #region Visibility property
+        // TODO: Need to check Visiblity properties to work with Avalonia (Avalonia uses a bool IsVisible property for controls).
+
 
         /// <summary>
         /// Set or Get value for change visibility of hexadecimal panel
         /// </summary>
-        public Visibility HexDataVisibility
+        public bool HexDataIsVisible
         {
-            get => (Visibility)GetValue(HexDataVisibilityProperty);
-            set => SetValue(HexDataVisibilityProperty, value);
+            get => (bool)GetValue(HexDataIsVisibleProperty);
+            set => SetValue(HexDataIsVisibleProperty, value);
         }
 
-        public static readonly DependencyProperty HexDataVisibilityProperty =
-            DependencyProperty.Register(nameof(HexDataVisibility), typeof(Visibility), typeof(HexEditor),
+        public static readonly StyledProperty<bool> HexDataIsVisibleProperty =
+            AvaloniaProperty.Register(nameof(HexDataIsVisible), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Visibility.Visible,
                     HexDataVisibility_PropertyChanged, Visibility_CoerceValue));
 
-        private static object Visibility_CoerceValue(DependencyObject d, object baseValue) =>
-            (Visibility)baseValue == Visibility.Hidden ? Visibility.Collapsed : (Visibility)baseValue;
+        private static object Visibility_CoerceValue(AvaloniaObject d, object baseValue) =>
+            (bool)baseValue == Visibility.Hidden ? Visibility.Collapsed : (Visibility)baseValue;
 
-        private static void HexDataVisibility_PropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void HexDataVisibility_PropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
-            switch ((Visibility)e.NewValue)
+            switch ((bool)e.NewValue)
             {
-                case Visibility.Visible:
+                case true: // Visible:
                     ctrl.HexDataStackPanel.Visibility = Visibility.Visible;
 
-                    if (ctrl.HeaderVisibility == Visibility.Visible)
+                    if (ctrl.HeaderIsVisible == Visibility.Visible)
                         ctrl.HexHeaderStackPanel.Visibility = Visibility.Visible;
                     break;
 
-                case Visibility.Collapsed:
+                case false: // Invisible:
                     ctrl.HexDataStackPanel.Visibility = Visibility.Collapsed;
                     ctrl.HexHeaderStackPanel.Visibility = Visibility.Collapsed;
                     break;
@@ -1819,32 +1843,32 @@ namespace WpfHexaEditor.Avalonia
         /// <summary>
         /// Set or Get value for change visibility of hexadecimal header
         /// </summary>
-        public Visibility HeaderVisibility
+        public bool HeaderIsVisible
         {
-            get => (Visibility)GetValue(HeaderVisibilityProperty);
-            set => SetValue(HeaderVisibilityProperty, value);
+            get => (bool)GetValue(HeaderIsVisibleProperty);
+            set => SetValue(HeaderIsVisibleProperty, value);
         }
 
-        public static readonly DependencyProperty HeaderVisibilityProperty =
-            DependencyProperty.Register(nameof(HeaderVisibility), typeof(Visibility), typeof(HexEditor),
+        public static readonly StyledProperty<bool> HeaderIsVisibleProperty =
+            AvaloniaProperty.Register(nameof(HeaderIsVisible), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Visibility.Visible,
                     HeaderVisibility_PropertyChanged, Visibility_CoerceValue));
 
-        private static void HeaderVisibility_PropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void HeaderVisibility_PropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
             switch ((Visibility)e.NewValue)
             {
-                case Visibility.Visible:
-                    if (ctrl.HexDataVisibility == Visibility.Visible)
+                case true: // Visible:
+                    if (ctrl.HexDataIsVisible == Visibility.Visible)
                     {
                         ctrl.HexHeaderStackPanel.Visibility = Visibility.Visible;
                         ctrl.TopRectangle.Visibility = Visibility.Visible;
                     }
                     break;
 
-                case Visibility.Collapsed:
+                case false: // Invisible: 
                     ctrl.HexHeaderStackPanel.Visibility = Visibility.Collapsed;
                     ctrl.TopRectangle.Visibility = Visibility.Collapsed;
                     break;
@@ -1854,19 +1878,19 @@ namespace WpfHexaEditor.Avalonia
         /// <summary>
         /// Set or Get value for change visibility of string panel
         /// </summary>
-        public Visibility StringDataVisibility
+        public bool StringDataIsVisible
         {
-            get => (Visibility)GetValue(StringDataVisibilityProperty);
-            set => SetValue(StringDataVisibilityProperty, value);
+            get => (bool)GetValue(StringDataIsVisibleProperty);
+            set => SetValue(StringDataIsVisibleProperty, value);
         }
 
-        public static readonly DependencyProperty StringDataVisibilityProperty =
-            DependencyProperty.Register(nameof(StringDataVisibility), typeof(Visibility), typeof(HexEditor),
+        public static readonly StyledProperty<bool> StringDataIsVisibleProperty =
+            AvaloniaProperty.Register(nameof(StringDataIsVisible), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Visibility.Visible,
                     StringDataVisibility_ValidateValue,
                     Visibility_CoerceValue));
 
-        private static void StringDataVisibility_ValidateValue(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void StringDataVisibility_ValidateValue(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
@@ -1875,7 +1899,7 @@ namespace WpfHexaEditor.Avalonia
                 : Visibility.Collapsed;
             if ((Visibility)e.NewValue == Visibility.Visible)
             {
-                ctrl.BarChartPanelVisibility = Visibility.Collapsed;
+                ctrl.BarChartPanelIsVisible = Visibility.Collapsed;
             }
             ctrl.RefreshView(true);
         }
@@ -1883,40 +1907,40 @@ namespace WpfHexaEditor.Avalonia
         /// <summary>
         /// Set or Get value for change visibility of bar chart panel
         /// </summary>
-        public Visibility BarChartPanelVisibility
+        public bool BarChartPanelIsVisible
         {
-            get => (Visibility)GetValue(BarChartPanelVisibilityProperty);
-            set => SetValue(BarChartPanelVisibilityProperty, value);
+            get => (bool)GetValue(BarChartPaneIsVisibleProperty);
+            set => SetValue(BarChartPaneIsVisibleProperty, value);
         }
 
-        public static readonly DependencyProperty BarChartPanelVisibilityProperty =
-            DependencyProperty.Register(nameof(BarChartPanelVisibility), typeof(Visibility), typeof(HexEditor),
+        public static readonly StyledProperty<bool> BarChartPaneIsVisibleProperty =
+            AvaloniaProperty.Register(nameof(BarChartPanelIsVisible), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Visibility.Collapsed,
                     BarChartPanelVisibility_ValidateValue, Visibility_CoerceValue));
 
-        private static void BarChartPanelVisibility_ValidateValue(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void BarChartPanelVisibility_ValidateValue(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
-            if ((Visibility)e.NewValue != (Visibility)e.OldValue)
+            if ((bool)e.NewValue != (bool)e.OldValue)
                 ctrl.RefreshView(true);
         }
 
         /// <summary>
         /// Set or Get value for change visibility of status bar
         /// </summary>
-        public Visibility StatusBarVisibility
+        public bool StatusBarIsVisible
         {
-            get => (Visibility)GetValue(StatusBarVisibilityProperty);
-            set => SetValue(StatusBarVisibilityProperty, value);
+            get => (bool)GetValue(StatusBarIsVisibleProperty);
+            set => SetValue(StatusBarIsVisibleProperty, value);
         }
 
-        public static readonly DependencyProperty StatusBarVisibilityProperty =
-            DependencyProperty.Register(nameof(StatusBarVisibility), typeof(Visibility), typeof(HexEditor),
+        public static readonly StyledProperty<bool> StatusBarIsVisibleProperty =
+            AvaloniaProperty.Register(nameof(StatusBarIsVisible), typeof(bool, typeof(HexEditor),
                 new FrameworkPropertyMetadata(Visibility.Visible,
                     StatusBarVisibility_ValueChange, Visibility_CoerceValue));
 
-        private static void StatusBarVisibility_ValueChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void StatusBarVisibility_ValueChange(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
@@ -1932,18 +1956,18 @@ namespace WpfHexaEditor.Avalonia
         /// <summary>
         /// Set or Get value for change visibility of the lineinfo panel
         /// </summary>
-        public Visibility LineInfoVisibility
+        public bool LineInfoIsVisible
         {
-            get => (Visibility)GetValue(LineInfoVisibilityProperty);
+            get => (bool)GetValue(LineInfoVisibilityProperty);
             set => SetValue(LineInfoVisibilityProperty, value);
         }
 
-        public static readonly DependencyProperty LineInfoVisibilityProperty =
-            DependencyProperty.Register(nameof(LineInfoVisibility), typeof(Visibility), typeof(HexEditor),
+        public static readonly StyledProperty<bool> LineInfoVisibilityProperty =
+            AvaloniaProperty.Register(nameof(LineInfoIsVisible), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Visibility.Visible,
                     LineInfoVisibility_ValueChange, Visibility_CoerceValue));
 
-        private static void LineInfoVisibility_ValueChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void LineInfoVisibility_ValueChange(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
@@ -2073,7 +2097,7 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(IsFileOrStreamLoadedProperty, value);
         }
 
-        public static readonly DependencyProperty IsFileOrStreamLoadedProperty =
+        public static readonly StyledProperty<bool> IsFileOrStreamLoadedProperty =
             DependencyProperty.Register(nameof(IsFileOrStreamLoaded), typeof(bool),
                 typeof(HexEditor), new PropertyMetadata(false));
 
@@ -2115,11 +2139,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(FileNameProperty, value);
         }
 
-        public static readonly DependencyProperty FileNameProperty =
-            DependencyProperty.Register(nameof(FileName), typeof(string), typeof(HexEditor),
+        public static readonly StyledProperty<string> FileNameProperty =
+            AvaloniaProperty.Register(nameof(FileName), typeof(string), typeof(HexEditor),
                 new FrameworkPropertyMetadata(string.Empty, FileName_PropertyChanged));
 
-        private static void FileName_PropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void FileName_PropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
@@ -2136,11 +2160,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(StreamProperty, value);
         }
 
-        public static readonly DependencyProperty StreamProperty =
-            DependencyProperty.Register(nameof(Stream), typeof(Stream), typeof(HexEditor),
+        public static readonly StyledProperty<Stream> StreamProperty =
+            AvaloniaProperty.Register(nameof(Stream), typeof(Stream), typeof(HexEditor),
                 new FrameworkPropertyMetadata(null, Stream_PropertyChanged));
 
-        private static void Stream_PropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void Stream_PropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
@@ -2546,9 +2570,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(BytePerLineProperty, value);
         }
 
-        public static readonly DependencyProperty BytePerLineProperty =
-            DependencyProperty.Register(nameof(BytePerLine), typeof(int), typeof(HexEditor),
-                new FrameworkPropertyMetadata(16, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly StyledProperty<int> BytePerLineProperty =
+            AvaloniaProperty.Register(nameof(BytePerLine), typeof(int), typeof(HexEditor),
+                new FrameworkPropertyMetadata(16, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                 {
                     if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -2570,7 +2594,7 @@ namespace WpfHexaEditor.Avalonia
                         c.SelectionStart = startPos;
                         c.SelectionStop = stopPos;
                     });
-                }, (DependencyObject d, object baseValue) => (int)baseValue < 1 ? 1 : ((int)baseValue > 64 ? 64 : baseValue)));
+                }, (AvaloniaObject d, object baseValue) => (int)baseValue < 1 ? 1 : ((int)baseValue > 64 ? 64 : baseValue)));
 
         #endregion
 
@@ -2585,9 +2609,9 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(StringByteWidthProperty, value);
         }
 
-        public static readonly DependencyProperty StringByteWidthProperty =
-            DependencyProperty.Register(nameof(StringByteWidth), typeof(double), typeof(HexEditor),
-                new FrameworkPropertyMetadata(10d, (DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        public static readonly StyledProperty<double> StringByteWidthProperty =
+            AvaloniaProperty.Register(nameof(StringByteWidth), typeof(double), typeof(HexEditor),
+                new FrameworkPropertyMetadata(10d, (AvaloniaObject d, AvaloniaPropertyChangedEventArgs e) =>
                 {
                     if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -2609,7 +2633,7 @@ namespace WpfHexaEditor.Avalonia
                         c.SelectionStart = startPos;
                         c.SelectionStop = stopPos;
                     });
-                }, (DependencyObject d, object baseValue) => (double)baseValue < 1 ? 1 : ((double)baseValue > 64 ? 64 : baseValue)));
+                }, (AvaloniaObject d, object baseValue) => (double)baseValue < 1 ? 1 : ((double)baseValue > 64 ? 64 : baseValue)));
 
         #endregion
 
@@ -2765,7 +2789,7 @@ namespace WpfHexaEditor.Avalonia
                                                        ByteSpacerPositioning == ByteSpacerPosition.StringBytePanel))
                         AddByteSpacer(dataLineStack, i);
 
-                    new StringByte(this, BarChartPanelVisibility == Visibility.Visible, StringByteWidth).With(c =>
+                    new StringByte(this, BarChartPanelIsVisible == Visibility.Visible, StringByteWidth).With(c =>
                     {
                         c.Clear();
                         dataLineStack.Children.Add(c);
@@ -3827,7 +3851,7 @@ namespace WpfHexaEditor.Avalonia
         /// </summary>
         private void UpdateStatusBar(bool updateFilelength = true)
         {
-            if (StatusBarVisibility != Visibility.Visible) return;
+            if (StatusBarIsVisible != Visibility.Visible) return;
 
             if (!CheckIsOpen(_provider))
             {
@@ -4377,8 +4401,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowAutoHighLightSelectionByteProperty, value);
         }
 
-        public static readonly DependencyProperty AllowAutoHighLightSelectionByteProperty =
-            DependencyProperty.Register(nameof(AllowAutoHighLightSelectionByte), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowAutoHighLightSelectionByteProperty =
+            AvaloniaProperty.Register(nameof(AllowAutoHighLightSelectionByte), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(true, AutoHighLiteSelectionByte_Changed));
 
         /// <summary>
@@ -4390,11 +4414,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AutoHighLiteSelectionByteBrushProperty, value);
         }
 
-        public static readonly DependencyProperty AutoHighLiteSelectionByteBrushProperty =
-            DependencyProperty.Register(nameof(AutoHighLiteSelectionByteBrush), typeof(Brush), typeof(HexEditor),
+        public static readonly StyledProperty<Brush> AutoHighLiteSelectionByteBrushProperty =
+            AvaloniaProperty.Register(nameof(AutoHighLiteSelectionByteBrush), typeof(Brush), typeof(HexEditor),
                 new FrameworkPropertyMetadata(Brushes.LightBlue, AutoHighLiteSelectionByte_Changed));
 
-        private static void AutoHighLiteSelectionByte_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void AutoHighLiteSelectionByte_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is HexEditor ctrl)
                 ctrl.UpdateVisual();
@@ -4454,11 +4478,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowByteCountProperty, value);
         }
 
-        public static readonly DependencyProperty AllowByteCountProperty =
-            DependencyProperty.Register(nameof(AllowByteCount), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowByteCountProperty =
+            AvaloniaProperty.Register(nameof(AllowByteCount), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(false, AllowByteCount_PropertyChanged));
 
-        private static void AllowByteCount_PropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void AllowByteCount_PropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
@@ -4518,8 +4542,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ByteSpacerPositioningProperty, value);
         }
 
-        public static readonly DependencyProperty ByteSpacerPositioningProperty =
-            DependencyProperty.Register(nameof(ByteSpacerPositioning), typeof(ByteSpacerPosition), typeof(HexEditor),
+        public static readonly StyledProperty<ByteSpacerPosition> ByteSpacerPositioningProperty =
+            AvaloniaProperty.Register(nameof(ByteSpacerPositioning), typeof(ByteSpacerPosition), typeof(HexEditor),
                 new FrameworkPropertyMetadata(ByteSpacerPosition.Both, ByteSpacer_Changed));
 
         /// <summary>
@@ -4531,11 +4555,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ByteSpacerWidthTicknessProperty, value);
         }
 
-        public static readonly DependencyProperty ByteSpacerWidthTicknessProperty =
-            DependencyProperty.Register(nameof(ByteSpacerWidthTickness), typeof(ByteSpacerWidth), typeof(HexEditor),
+        public static readonly StyledProperty<ByteSpacerWidth> ByteSpacerWidthTicknessProperty =
+            AvaloniaProperty.Register(nameof(ByteSpacerWidthTickness), typeof(ByteSpacerWidth), typeof(HexEditor),
                 new FrameworkPropertyMetadata(ByteSpacerWidth.Normal, ByteSpacer_Changed));
 
-        private static void ByteSpacer_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void ByteSpacer_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is HexEditor ctrl)
                 ctrl.RefreshView(true);
@@ -4550,8 +4574,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ByteGroupingProperty, value);
         }
 
-        public static readonly DependencyProperty ByteGroupingProperty =
-            DependencyProperty.Register(nameof(ByteGrouping), typeof(ByteSpacerGroup), typeof(HexEditor),
+        public static readonly StyledProperty<ByteSpacerGroup> ByteGroupingProperty =
+            AvaloniaProperty.Register(nameof(ByteGrouping), typeof(ByteSpacerGroup), typeof(HexEditor),
                 new FrameworkPropertyMetadata(ByteSpacerGroup.EightByte, ByteSpacer_Changed));
 
         /// <summary>
@@ -4563,8 +4587,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ByteSpacerVisualStyleProperty, value);
         }
 
-        public static readonly DependencyProperty ByteSpacerVisualStyleProperty =
-            DependencyProperty.Register(nameof(ByteSpacerVisualStyle), typeof(ByteSpacerVisual), typeof(HexEditor),
+        public static readonly StyledProperty<ByteSpacerVisual> ByteSpacerVisualStyleProperty =
+            AvaloniaProperty.Register(nameof(ByteSpacerVisualStyle), typeof(ByteSpacerVisual), typeof(HexEditor),
                 new FrameworkPropertyMetadata(ByteSpacerVisual.Empty, ByteSpacer_Changed));
 
         /// <summary>
@@ -4631,11 +4655,11 @@ namespace WpfHexaEditor.Avalonia
         }
 
         // Using a DependencyProperty as the backing store for VisualCaretMode.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty VisualCaretModeProperty =
-            DependencyProperty.Register(nameof(VisualCaretMode), typeof(CaretMode), typeof(HexEditor),
+        public static readonly StyledProperty<CaretMode> VisualCaretModeProperty =
+            AvaloniaProperty.Register(nameof(VisualCaretMode), typeof(CaretMode), typeof(HexEditor),
                 new FrameworkPropertyMetadata(CaretMode.Insert, VisualCaretMode_Changed));
 
-        private static void VisualCaretMode_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void VisualCaretMode_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
 
@@ -5083,17 +5107,17 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ByteShiftLeftProperty, value);
         }
 
-        public static readonly DependencyProperty ByteShiftLeftProperty =
-            DependencyProperty.Register(nameof(ByteShiftLeft), typeof(int), typeof(HexEditor),
+        public static readonly StyledProperty<int> ByteShiftLeftProperty =
+            AvaloniaProperty.Register(nameof(ByteShiftLeft), typeof(int), typeof(HexEditor),
                 new FrameworkPropertyMetadata(0, ByteShiftLeft_Changed, ByteShiftLeft_CoerceValue));
 
-        private static void ByteShiftLeft_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void ByteShiftLeft_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is HexEditor ctrl)
                 ctrl.RefreshView(true);
         }
 
-        private static object ByteShiftLeft_CoerceValue(DependencyObject d, object basevalue) =>
+        private static object ByteShiftLeft_CoerceValue(AvaloniaObject d, object basevalue) =>
             (int)basevalue < 0
                 ? 0
                 : basevalue;
@@ -5140,11 +5164,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowVisualByteAdressProperty, value);
         }
 
-        public static readonly DependencyProperty AllowVisualByteAdressProperty =
-            DependencyProperty.Register(nameof(AllowVisualByteAddress), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowVisualByteAdressProperty =
+            AvaloniaProperty.Register(nameof(AllowVisualByteAddress), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(false, AllowVisualByteAddress_Changed));
 
-        private static void AllowVisualByteAddress_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void AllowVisualByteAddress_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -5168,11 +5192,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(VisualByteAdressLengthProperty, value);
         }
 
-        public static readonly DependencyProperty VisualByteAdressLengthProperty =
-            DependencyProperty.Register(nameof(VisualByteAdressLength), typeof(long), typeof(HexEditor),
+        public static readonly StyledProperty<long> VisualByteAdressLengthProperty =
+            AvaloniaProperty.Register(nameof(VisualByteAdressLength), typeof(long), typeof(HexEditor),
                 new FrameworkPropertyMetadata(1L, VisualByteAdressLength_Changed, VisualByteAdressLength_CoerceValue));
 
-        private static object VisualByteAdressLength_CoerceValue(DependencyObject d, object baseValue)
+        private static object VisualByteAdressLength_CoerceValue(AvaloniaObject d, object baseValue)
         {
             if (d is not HexEditor ctrl) return baseValue;
 
@@ -5185,7 +5209,7 @@ namespace WpfHexaEditor.Avalonia
                 : baseValue;
         }
 
-        private static void VisualByteAdressLength_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void VisualByteAdressLength_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -5203,11 +5227,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(VisualByteAdressStartProperty, value);
         }
 
-        public static readonly DependencyProperty VisualByteAdressStartProperty =
-            DependencyProperty.Register(nameof(VisualByteAdressStart), typeof(long), typeof(HexEditor),
+        public static readonly StyledProperty<long> VisualByteAdressStartProperty =
+            AvaloniaProperty.Register(nameof(VisualByteAdressStart), typeof(long), typeof(HexEditor),
                 new FrameworkPropertyMetadata(0L, VisualByteAdressStart_Changed, VisualByteAdressStart_CoerceValue));
 
-        private static object VisualByteAdressStart_CoerceValue(DependencyObject d, object baseValue)
+        private static object VisualByteAdressStart_CoerceValue(AvaloniaObject d, object baseValue)
         {
             if (d is not HexEditor ctrl) return baseValue;
 
@@ -5220,7 +5244,7 @@ namespace WpfHexaEditor.Avalonia
                 : baseValue;
         }
 
-        private static void VisualByteAdressStart_Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void VisualByteAdressStart_Changed(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -5241,8 +5265,8 @@ namespace WpfHexaEditor.Avalonia
         }
 
         // Using a DependencyProperty as the backing store for PreloadByteInEditorMode.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty PreloadByteInEditorModeProperty =
-            DependencyProperty.Register(nameof(PreloadByteInEditorMode), typeof(PreloadByteInEditor),
+        public static readonly StyledProperty<PreloadByteInEditor> PreloadByteInEditorModeProperty =
+            AvaloniaProperty.Register(nameof(PreloadByteInEditorMode), typeof(PreloadByteInEditor),
                 typeof(HexEditor), new PropertyMetadata(PreloadByteInEditor.None));
 
         private void Control_Loaded(object sender, RoutedEventArgs e) =>
@@ -5298,16 +5322,16 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(ZoomScaleProperty, value);
         }
 
-        public static readonly DependencyProperty ZoomScaleProperty =
-            DependencyProperty.Register(nameof(ZoomScale), typeof(double), typeof(HexEditor),
+        public static readonly StyledProperty<double> ZoomScaleProperty =
+            AvaloniaProperty.Register(nameof(ZoomScale), typeof(double), typeof(HexEditor),
                 new FrameworkPropertyMetadata(1D, ZoomScale_ChangedCallBack, ZoomScale_CoerceValueCallBack));
 
-        private static object ZoomScale_CoerceValueCallBack(DependencyObject d, object baseValue) =>
+        private static object ZoomScale_CoerceValueCallBack(AvaloniaObject d, object baseValue) =>
             (double)baseValue >= 0.5 && (double)baseValue <= 2.0001
                 ? (double)baseValue
                 : d.GetValue(ZoomScaleProperty);
 
-        private static void ZoomScale_ChangedCallBack(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void ZoomScale_ChangedCallBack(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl) return;
             if (e.NewValue == e.OldValue) return;
@@ -5385,8 +5409,8 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowDeleteByteProperty, value);
         }
 
-        public static readonly DependencyProperty AllowDeleteByteProperty =
-            DependencyProperty.Register(nameof(AllowDeleteByte), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowDeleteByteProperty =
+            AvaloniaProperty.Register(nameof(AllowDeleteByte), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(true, Control_DeletePropertyChanged));
 
         /// <summary>
@@ -5398,12 +5422,12 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(HideByteDeletedProperty, value);
         }
 
-        public static readonly DependencyProperty HideByteDeletedProperty =
-            DependencyProperty.Register(nameof(HideByteDeleted), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> HideByteDeletedProperty =
+            AvaloniaProperty.Register(nameof(HideByteDeleted), typeof(bool), typeof(HexEditor),
                  new FrameworkPropertyMetadata(true, Control_DeletePropertyChanged));
 
-        private static void Control_DeletePropertyChanged(DependencyObject d,
-            DependencyPropertyChangedEventArgs e)
+        private static void Control_DeletePropertyChanged(AvaloniaObject d,
+            AvaloniaPropertyChangedEventArgs e)
         {
             if (d is HexEditor ctrl && e.NewValue != e.OldValue)
                 ctrl.RefreshView(true);
@@ -5476,11 +5500,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowAutoSelectSameByteAtDoubleClickProperty, value);
         }
 
-        public static readonly DependencyProperty AllowAutoSelectSameByteAtDoubleClickProperty =
-            DependencyProperty.Register(nameof(AllowAutoSelectSameByteAtDoubleClick), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowAutoSelectSameByteAtDoubleClickProperty =
+            AvaloniaProperty.Register(nameof(AllowAutoSelectSameByteAtDoubleClick), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(true, Control_AllowAutoSelectSameByteAtDoubleClick));
 
-        private static void Control_AllowAutoSelectSameByteAtDoubleClick(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void Control_AllowAutoSelectSameByteAtDoubleClick(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -5547,11 +5571,11 @@ namespace WpfHexaEditor.Avalonia
             set => SetValue(AllowCustomBackgroundBlockProperty, value);
         }
 
-        public static readonly DependencyProperty AllowCustomBackgroundBlockProperty =
-            DependencyProperty.Register(nameof(AllowCustomBackgroundBlock), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> AllowCustomBackgroundBlockProperty =
+            AvaloniaProperty.Register(nameof(AllowCustomBackgroundBlock), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(false, Control_CustomBackgroundBlockPropertyChanged));
 
-        private static void Control_CustomBackgroundBlockPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void Control_CustomBackgroundBlockPropertyChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 
@@ -5604,15 +5628,15 @@ namespace WpfHexaEditor.Avalonia
 
         #region Commands implementation (In early stage of development)
 
-        public static readonly DependencyProperty RefreshViewCommandProperty =
-            DependencyProperty.Register(
+        public static readonly StyledProperty<ICommand> RefreshViewCommandProperty =
+            AvaloniaProperty.Register(
                 nameof(RefreshViewCommand),
                 typeof(ICommand),
                 typeof(HexEditor)
             );
 
-        public static readonly DependencyProperty SubmitChangesCommandProperty =
-            DependencyProperty.Register(
+        public static readonly StyledProperty<ICommand> SubmitChangesCommandProperty =
+            AvaloniaProperty.Register(
                 nameof(SubmitChangesCommand),
                 typeof(ICommand),
                 typeof(HexEditor)
@@ -5645,11 +5669,11 @@ namespace WpfHexaEditor.Avalonia
 
         public FontWeight FontWeight { get; internal set; }
 
-        public static readonly DependencyProperty CanInsertAnywhereProperty =
-            DependencyProperty.Register(nameof(CanInsertAnywhere), typeof(bool), typeof(HexEditor),
+        public static readonly StyledProperty<bool> CanInsertAnywhereProperty =
+            AvaloniaProperty.Register(nameof(CanInsertAnywhere), typeof(bool), typeof(HexEditor),
                 new FrameworkPropertyMetadata(false, Control_CanInsertAnywhereChanged));
 
-        private static void Control_CanInsertAnywhereChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void Control_CanInsertAnywhereChanged(AvaloniaObject d, AvaloniaPropertyChangedEventArgs e)
         {
             if (d is not HexEditor ctrl || e.NewValue == e.OldValue) return;
 

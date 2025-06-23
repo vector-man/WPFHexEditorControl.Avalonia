@@ -13,12 +13,16 @@
 
   
   <ItemGroup>
+    <AvaloniaXaml Remove="HexBoxView.axaml" />
+    <AvaloniaXaml Remove="HexEditor.axaml" />
+  </ItemGroup>
+
+  
+  <ItemGroup>
     <None Remove="Dialog\FindReplaceWindow.xaml" />
     <None Remove="Dialog\FindWindow.xaml" />
     <None Remove="Dialog\GiveByteWindow.xaml" />
     <None Remove="Dialog\ReplaceByteWindow.xaml" />
-    <None Remove="HexBox.xaml" />
-    <None Remove="HexEditor.xaml" />
     <None Remove="Resources\Dictionary\BrushesDictionary.xaml" />
     <None Remove="Resources\Dictionary\MiscelanousDictionary.xaml" />
     <None Remove="Resources\Dictionary\ToolTipDictionary.xaml" />
@@ -62,6 +66,7 @@
     <PackageReference Include="Avalonia.ReactiveUI" Version="$(AvaloniaVersion)" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
     <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Win32" Version="11.0.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -77,10 +82,7 @@
     <Page Include="Dialog\ReplaceByteWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="HexBox.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="HexEditor.xaml">
+    <Page Include="HexEditor.axaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Resources\Dictionary\BrushesDictionary.xaml">
@@ -90,9 +92,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Resources\Dictionary\ToolTipDictionary.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\HexBoxView.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

@@ -1,5 +1,87 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="WpfHexEditorCore.Avalonia.App"
-             Theme="Default">
-</UserControl>
+<!--
+    Apache 2.0  - 2016-2018
+    Author : Derek Tremblay (derektremblay666@gmail.com)
+-->
+
+<avalonia:UserControl
+    x:Class="WpfHexEditor.Avalonia.HexBox"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:avalonia="https://github.com/avaloniaui"
+    xmlns:p="clr-namespace:WpfHexEditor.Avalonia.Properties;assembly=WPFHexaEditor.Avalonia"
+    Width="100"
+    Height="24"
+    mc:Ignorable="d">
+	<Grid>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="13" />
+			<ColumnDefinition Width="65*" />
+			<ColumnDefinition Width="22" />
+		</Grid.ColumnDefinitions>
+		<Grid.RowDefinitions>
+			<RowDefinition />
+			<RowDefinition />
+		</Grid.RowDefinitions>
+
+		<RepeatButton
+            Grid.Column="2"
+            Padding="0"
+            BorderBrush="#FFCDCBCB"
+            Click="UpButton_Click">
+			<Grid>
+				<TextBlock
+                    Margin="0,-1,0,0"
+                    FontSize="8"
+                    Text="&#x25b2;" />
+			</Grid>
+		</RepeatButton>
+
+		<RepeatButton
+            Grid.Row="1"
+            Grid.Column="2"
+            Padding="0"
+            BorderBrush="#FFCDCBCB"
+            Click="DownButton_Click">
+			<Grid>
+				<TextBlock
+                    Margin="0,-1,0,0"
+                    FontSize="8"
+                    Text="&#x25bc;" />
+			</Grid>
+		</RepeatButton>
+
+		<TextBox
+            x:Name="HexTextBox"
+            Grid.Row="0"
+            Grid.RowSpan="2"
+            Grid.Column="1"
+            VerticalContentAlignment="Center"
+            BorderBrush="{x:Null}"
+            Focusable="True"
+            IsUndoEnabled="False"
+            KeyDown="HexTextBox_KeyDown"
+            MaxLength="15"
+            MaxLines="1"
+            TabIndex="1"
+            Text="0"
+            TextChanged="HexTextBox_TextChanged">
+			<TextBox.ContextMenu>
+				<ContextMenu>
+					<MenuItem Click="CopyHexaMenuItem_Click" Header="{x:Static p:Resources.CopyAsHexadecimalString}" />
+					<MenuItem Click="CopyLongMenuItem_Click" Header="{x:Static p:Resources.CopyAsDecimalString}" />
+				</ContextMenu>
+			</TextBox.ContextMenu>
+		</TextBox>
+
+		<Label
+            Grid.Row="0"
+            Grid.RowSpan="2"
+            Grid.Column="0"
+            Padding="0"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center"
+            Content="0x" />
+	</Grid>
+</avalonia:UserControl>

@@ -4,16 +4,13 @@
 -->
 
 <controls:UserControl
-    xmlns:controls1="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls"
-    x:Class="WpfHexaEditor.Avalonia.HexBox"
+    x:Class="WpfHexEditorCore.Avalonia.HexBox"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:p="clr-namespace:WpfHexaEditor.Avalonia.Properties"
     xmlns:controls="https://github.com/avaloniaui"
-    xmlns:properties="clr-namespace:WpfHexaEditor.Avalonia..Properties;assembly=WPFHexaEditor"
-    xmlns:avalonia="clr-namespace:WpfHexEditorCore.Avalonia"
+    xmlns:p="clr-namespace:WpfHexaEditor.Avalonia.Properties;assembly=WPFHexaEditor.Avalonia"
     Width="100"
     Height="24"
     mc:Ignorable="d">
@@ -72,8 +69,8 @@
             TextChanged="HexTextBox_TextChanged">
             <controls:TextBox.ContextMenu>
                 <controls:ContextMenu>
-                    <controls:MenuItem Click="CopyHexaMenuItem_Click" Header="{x:Static properties:Resources.CopyAsHexadecimalString}" />
-                    <controls:MenuItem Click="CopyLongMenuItem_Click" Header="{x:Static properties:Resources.CopyAsDecimalString}" />
+                    <controls:MenuItem Click="CopyHexaMenuItem_Click" Header="{x:Static p:Resources.CopyAsHexadecimalString}" />
+                    <controls:MenuItem Click="CopyLongMenuItem_Click" Header="{x:Static p:Resources.CopyAsDecimalString}" />
                 </controls:ContextMenu>
             </controls:TextBox.ContextMenu>
         </controls:TextBox>
