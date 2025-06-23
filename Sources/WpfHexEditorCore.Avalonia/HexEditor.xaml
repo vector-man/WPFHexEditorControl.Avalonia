@@ -4,15 +4,15 @@
 -->
 
 <controls:UserControl
-    x:Class="WpfHexaEditor.HexEditor"
+    x:Class="WpfHexaEditor.HexEditor.Avalonia"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:local="clr-namespace:WpfHexaEditor"
+    xmlns:local="clr-namespace:WpfHexaEditor.Avalonia"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:p="clr-namespace:WpfHexaEditor.Properties"
+    xmlns:p="clr-namespace:WpfHexaEditor.Avalonia.Properties"
     xmlns:controls="https://github.com/avaloniaui"
-    xmlns:properties="clr-namespace:WpfHexaEditor.Properties;assembly=WPFHexaEditor"
+    xmlns:properties="clr-namespace:WpfHexaEditor.Avalonia.Properties;assembly=WPFHexaEditor.Avalonia"
     d:DesignHeight="350"
     d:DesignWidth="804"
     BorderBrush="#FF443E3E"

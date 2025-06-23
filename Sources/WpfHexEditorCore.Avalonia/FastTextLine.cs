@@ -9,7 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
-using WpfHexaEditor;
+using WpfHexaEditor.Avalonia;
 
 namespace WpfHexEditorCore.Avalonia
 {

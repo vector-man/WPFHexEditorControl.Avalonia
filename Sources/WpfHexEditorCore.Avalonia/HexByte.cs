@@ -9,12 +9,16 @@ using System;
 using System.Windows;
 using System.Windows.Input;
 using Avalonia.Controls;
-using WpfHexaEditor.Core;
-using WpfHexaEditor.Core.EventArguments;
-using WpfHexaEditor.Core.MethodExtention;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+// using WpfHexaEditor.Core;
+// using WpfHexaEditor.Core.EventArguments;
+// using WpfHexaEditor.Core.MethodExtention;
+using WPFHexEditorControl.Avalonia.Core;
+using WPFHexEditorControl.Avalonia.Core.EventArguments;
 using WpfHexEditorCore.Avalonia;
 
-namespace WpfHexaEditor
+namespace WpfHexaEditor.Avalonia
 {
     internal class HexByte : BaseByte
     {

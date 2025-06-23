@@ -3,10 +3,11 @@
 // Author : Derek Tremblay (derektremblay666@gmail.com)
 //////////////////////////////////////////////
 
+using Avalonia.Interactivity;
 using System.IO;
-using System.Windows;
+// using System.Windows;
 
-namespace WpfHexaEditor.Dialog
+namespace WpfHexaEditor.Avalonia.Dialog
 {
     /// <summary>
     /// Logique d'interaction pour FindReplaceWindow.xaml

@@ -5,6 +5,7 @@ public class WindowsMessageBox : IMessageBox
 {
     public void Show(string message, string title)
     {
-        MessageBox.Show(message, title);
+        // TODO: Implement the Windows MessageBox functionality.
+        // MessageBox.Show(message, title);
     }
 }

@@ -6,7 +6,7 @@
 using System.IO;
 using System.Windows;
 
-namespace WpfHexaEditor.Dialog
+namespace WpfHexaEditor.Avalonia.Dialog
 {
     /// <summary>
     /// Logique d'interaction pour FindWindow.xaml

@@ -5,7 +5,7 @@
 
 using System.Windows;
 
-namespace WpfHexaEditor.Dialog
+namespace WpfHexaEditor.Avalonia.Dialog
 {
     /// <summary>
     /// This Window is used to give a hex value for fill the selection with.

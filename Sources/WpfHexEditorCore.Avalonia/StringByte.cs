@@ -8,14 +8,22 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
-using WpfHexaEditor.Core;
-using WpfHexaEditor.Core.Bytes;
-using WpfHexaEditor.Core.CharacterTable;
-using WpfHexaEditor.Core.EventArguments;
+// using System.Windows.Media;
+// using WpfHexaEditor.Core;
+// using WpfHexaEditor.Core.Bytes;
+// using WpfHexaEditor.Core.CharacterTable;
+// using WpfHexaEditor.Core.EventArguments;
+using Avalonia.Media;
+using WPFHexEditorControl.Avalonia.Core;
+using WPFHexEditorControl.Avalonia.Core.Bytes;
+using WPFHexEditorControl.Avalonia.Core.CharacterTable;
 using WpfHexEditorCore.Avalonia;
+using Avalonia;
+using Avalonia.Input;
+using WPFHexEditorControl.Avalonia.Core.EventArguments;
+using Avalonia.Interactivity;
 
-namespace WpfHexaEditor
+namespace WpfHexaEditor.Avalonia
 {
     internal class StringByte : BaseByte
     {
@@ -146,13 +154,13 @@ namespace WpfHexaEditor
                 switch (Action)
                 {
                     case ByteAction.Modified:
-                        FontWeight = FontWeights.Bold;
+                        FontWeight = FontWeight.Bold;
                         Background = _parent.ByteModifiedColor;
                         Foreground = _parent.Foreground;
                         break;
 
                     case ByteAction.Deleted:
-                        FontWeight = FontWeights.Bold;
+                        FontWeight = FontWeight.Bold;
                         Background = _parent.ByteDeletedColor;
                         Foreground = _parent.Foreground;
                         break;

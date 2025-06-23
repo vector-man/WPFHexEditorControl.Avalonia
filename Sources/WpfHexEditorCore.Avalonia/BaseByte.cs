@@ -17,7 +17,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using WpfHexaEditor;
+using WpfHexaEditor.Avalonia;
 using WPFHexEditorControl.Avalonia.Core;
 using WPFHexEditorControl.Avalonia.Core.EventArguments;
 using WPFHexEditorControl.Avalonia.Core.Interfaces;
@@ -261,7 +261,7 @@ namespace WpfHexEditorCore.Avalonia
             }
             else if (Action != ByteAction.Nothing)
             {
-                FontWeight = FontWeights.Bold;
+                FontWeight = FontWeight.Bold;
                 Foreground = _parent.Foreground;
 
                 switch (Action)

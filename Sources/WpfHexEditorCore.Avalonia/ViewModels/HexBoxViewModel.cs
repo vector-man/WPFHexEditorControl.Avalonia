@@ -5,12 +5,15 @@ using static System.Net.Mime.MediaTypeNames;
 using System;
 using Avalonia.Controls;
 using WpfHexaEditor;
-using WpfHexaEditor.Core;
-using WpfHexaEditor.Core.EventArguments;
+// using WpfHexaEditor.Core;
+// using WpfHexaEditor.Core.EventArguments;
 using WpfHexEditorCore;
 using ReactiveUI;
-using WpfHexaEditor.Core.Bytes;
+// using WpfHexaEditor.Core.Bytes;
 using Avalonia;
+using WPFHexEditorControl.Avalonia.ViewModels;
+using WPFHexEditorControl.Avalonia.Core.Bytes;
+using WPFHexEditorControl.Avalonia.Core;
 
 namespace WpfHexEditorCore.Avalonia.ViewModels;
 

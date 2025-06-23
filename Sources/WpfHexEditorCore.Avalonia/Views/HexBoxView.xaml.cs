@@ -5,10 +5,10 @@
 
 using System;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using WpfHexaEditor.Core;
-using WpfHexaEditor.Core.Bytes;
+// using System.Windows.Controls;
+// using System.Windows.Input;
+// using WpfHexaEditor.Core;
+// using WpfHexaEditor.Core.Bytes;
 
 namespace WpfHexEditorCore.Avalonia.Views
 {

@@ -5,6 +5,7 @@
 // Contributor: Janus Tida
 //////////////////////////////////////////////
 
+using Avalonia.Media;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -13,24 +14,24 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows;
-using System.Windows.Controls;
+// using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Shapes;
+// using System.Windows.Media;
+// using System.Windows.Shapes;
 using System.Xml.Linq;
-using WpfHexaEditor.Core;
-using WpfHexaEditor.Core.Bytes;
-using WpfHexaEditor.Core.CharacterTable;
-using WpfHexaEditor.Core.EventArguments;
-using WpfHexaEditor.Core.Interfaces;
-using WpfHexaEditor.Core.MethodExtention;
-using WpfHexaEditor.Dialog;
+// using WpfHexaEditor.Core;
+// using WpfHexaEditor.Core.Bytes;
+// using WpfHexaEditor.Core.CharacterTable;
+// using WpfHexaEditor.Core.EventArguments;
+// using WpfHexaEditor.Core.Interfaces;
+// using WpfHexaEditor.Core.MethodExtention;
+// using WpfHexaEditor.Dialog;
 using WpfHexEditorCore.Avalonia;
-using static WpfHexaEditor.Core.Bytes.ByteConverters;
-using static WpfHexaEditor.Core.Bytes.ByteProvider;
+// using static WpfHexaEditor.Core.Bytes.ByteConverters;
+// using static WpfHexaEditor.Core.Bytes.ByteProvider;
 using Path = System.IO.Path;
 
-namespace WpfHexaEditor
+namespace WpfHexaEditor.Avalonia
 {
     /// <summary> 
     /// Wpf HexEditor control implementation
@@ -5641,6 +5642,8 @@ namespace WpfHexaEditor
             get { return (bool)GetValue(CanInsertAnywhereProperty); }
             set { SetValue(CanInsertAnywhereProperty, value); }
         }
+
+        public FontWeight FontWeight { get; internal set; }
 
         public static readonly DependencyProperty CanInsertAnywhereProperty =
             DependencyProperty.Register(nameof(CanInsertAnywhere), typeof(bool), typeof(HexEditor),
